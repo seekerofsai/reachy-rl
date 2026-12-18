@@ -226,3 +226,51 @@ directory; its tokenizer data was refreshed after the backend update.
 Sources: [Reachy local conversation guide](https://huggingface.co/blog/local-reachy-mini-conversation),
 [speech-to-speech](https://github.com/huggingface/speech-to-speech),
 [Reachy GStreamer installation](https://huggingface.co/docs/reachy_mini/en/SDK/gstreamer-installation).
+
+## Automatic person greetings
+
+The Spark wrapper runs the SDK's local YuNet face detector on the existing
+camera stream at two frames per second. It requests a short spoken welcome when
+a face enters view and remains visible for 1.5 seconds, or grows substantially
+in view after being farther away. This is a visual approach heuristic, not a
+physical distance measurement. Faces must be visible; a back-facing person may
+not trigger it. No identity recognition, face database, or camera recording is
+added. Photos or faces displayed on a screen can also trigger a face detector.
+
+`greetings.json` controls the behavior. Defaults:
+
+- 30 seconds of quiet after the conversation connects; the normal startup
+  greeting already welcomes people who are present.
+- At most one automatic greeting per 60 seconds across all people.
+- Eight seconds out of view before a returning person counts as a new arrival.
+- Speech is requested only when the microphone is enabled, the app is ready,
+  playback has finished, and conversation activity has been quiet for 8 seconds.
+  A pending greeting expires after 12 seconds or when the person leaves.
+- Disabling vision in the app pauses greetings. Set `enabled` to `false` in
+  `greetings.json` and restart `creoadapter-conversation` to disable the feature.
+
+The detector and speech model run on Spark. The SDK downloads its small detector
+model on first use and then uses the local cache. Greeting state resets when the
+conversation process restarts; automatic recovery also restarts the worker.
+
+`patches/idle-greetings.patch` adds `only_if_idle` to the app's
+`conversation.say` RPC and advertises `supports_idle_say` in its status. This
+prevents the normal RPC behavior from interrupting a conversation to greet.
+Apply it to the pinned source before installing the app:
+
+```bash
+git -C conversation-app apply ../patches/idle-greetings.patch
+.venv-reachy/bin/python -m pip install --no-deps ./conversation-app
+```
+
+Reinstalling the unpatched app removes this capability; the greeting worker then
+pauses. The saved bootstrap applies both the conversation and speech patches.
+Inspect `http://127.0.0.1:7861/greetings` on Spark for detector state, visible face
+count, and accepted greeting requests. Accepted requests do not prove audible
+playback; check Reachy's speaker for the live test.
+
+```bash
+.venv-reachy/bin/python experiments/test_greetings.py
+# After startup settles, step out of camera view for 8+ seconds, then approach
+# facing Reachy. Remain silent for the idle greeting; allow 60 seconds between tests.
+```

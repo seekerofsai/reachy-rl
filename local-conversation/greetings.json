@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "cooldown_seconds": 60,
+  "startup_quiet_seconds": 30,
+  "confirm_seconds": 1.5,
+  "absence_seconds": 8,
+  "minimum_face_height": 0.10,
+  "approach_face_height": 0.18,
+  "approach_growth": 1.5,
+  "retreat_seconds": 5,
+  "event_lifetime_seconds": 12,
+  "confidence": 0.85,
+  "sample_seconds": 0.5
+}

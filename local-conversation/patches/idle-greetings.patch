@@ -1,0 +1,105 @@
+diff --git a/README.md b/README.md
+index 442d0bb..d3ebce5 100644
+--- a/README.md
++++ b/README.md
+@@ -448,3 +448,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [`AGENTS
+ ## License
+ 
+ Apache 2.0
++
++### Idle-only speech requests
++
++`conversation.say` accepts an optional `only_if_idle: true` parameter for proactive
++greetings. The request returns `{ "ok": false }` when the microphone is muted,
++the turn is not ready, activity occurred in the last eight seconds, or audio is
++still playing. An accepted idle-only request does not interrupt the current
++response. The default remains interrupt-then-say for explicit user requests.
+diff --git a/src/reachy_mini_conversation_app/console.py b/src/reachy_mini_conversation_app/console.py
+index a48af3d..ba56866 100644
+--- a/src/reachy_mini_conversation_app/console.py
++++ b/src/reachy_mini_conversation_app/console.py
+@@ -682,6 +682,7 @@ class LocalStream:
+                 "gestures_enabled": config.GESTURES_ENABLED,
+                 "gestures_level": config.GESTURES_LEVEL,
+                 "vision_enabled": bool(self._tool_deps and self._tool_deps.camera_enabled),
++                "supports_idle_say": True,
+                 **backend_connection,
+                 **self._nfc_status(),
+             }
+@@ -715,12 +716,26 @@ class LocalStream:
+             if not self.handler._is_connected():
+                 raise JsonRpcError("no active session", reason="not_running")
+ 
+-            async def _interrupt_then_say() -> None:
+-                await self.handler.interrupt()
++            only_if_idle = params.get("only_if_idle", False)
++            if not isinstance(only_if_idle, bool):
++                raise JsonRpcError("only_if_idle must be a boolean", reason="invalid_params", code=-32602)
++
++            async def _say_if_allowed() -> bool:
++                if only_if_idle:
++                    if (
++                        self._mic_muted
++                        or self._last_turn_state != "ready"
++                        or self.seconds_since_activity() < 8.0
++                        or self._playback_clock > time.monotonic()
++                    ):
++                        return False
++                else:
++                    await self.handler.interrupt()
+                 await self.handler.say(text)
++                return True
+ 
+-            await self._run_on_stream_loop(_interrupt_then_say())
+-            return {"ok": True}
++            sent = await self._run_on_stream_loop(_say_if_allowed())
++            return {"ok": sent}
+ 
+         @rpc.method("conversation.interrupt")  # type: ignore[untyped-decorator]
+         async def _rpc_interrupt(_params: dict[str, object]) -> dict[str, object]:
+diff --git a/tests/test_console.py b/tests/test_console.py
+index 1263d79..c8b58a3 100644
+--- a/tests/test_console.py
++++ b/tests/test_console.py
+@@ -1833,3 +1833,41 @@ def test_finish_speaking_blocks_the_caller_until_the_handler_is_done() -> None:
+         loop.call_soon_threadsafe(loop.stop)
+         thread.join(timeout=2)
+         loop.close()
++
++
++@pytest.mark.parametrize("blocked_by", [None, "activity", "speaking", "muted", "playback"])
++def test_rpc_idle_say_does_not_interrupt(stream_loop: asyncio.AbstractEventLoop, blocked_by: str | None) -> None:
++    """Proactive speech is skipped while busy and never interrupts a response."""
++    handler = MagicMock()
++    handler._is_connected.return_value = True
++    handler.last_activity_time = time.monotonic() - 20
++    handler.interrupt = AsyncMock()
++    handler.say = AsyncMock()
++    app = FastAPI()
++    stream = LocalStream(handler, _rpc_robot(), settings_app=app)
++    stream._asyncio_loop = stream_loop
++    stream._last_turn_state = "ready"
++    if blocked_by == "activity":
++        handler.last_activity_time = time.monotonic()
++    elif blocked_by == "speaking":
++        stream._last_turn_state = "speaking"
++    elif blocked_by == "muted":
++        stream._mic_muted = True
++    elif blocked_by == "playback":
++        stream._playback_clock = time.monotonic() + 5
++    stream._init_settings_ui_if_needed()
++    with TestClient(app).websocket_connect("/rpc") as ws:
++        ws.send_json(
++            {
++                "jsonrpc": "2.0",
++                "id": "1",
++                "method": "conversation.say",
++                "params": {"text": "Hello there!", "only_if_idle": True},
++            }
++        )
++        assert ws.receive_json()["result"] == {"ok": blocked_by is None}
++    handler.interrupt.assert_not_awaited()
++    if blocked_by is None:
++        handler.say.assert_awaited_once_with("Hello there!")
++    else:
++        handler.say.assert_not_awaited()

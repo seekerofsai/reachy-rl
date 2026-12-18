@@ -47,6 +47,7 @@ python3 -m venv .venv-reachy
 
 git clone https://github.com/pollen-robotics/reachy_mini_conversation_app.git conversation-app
 git -C conversation-app checkout --detach 2679150eefca398121e6d8685977dd139aee73b0
+git -C conversation-app apply ../patches/idle-greetings.patch
 # The captured freeze contains the original installation's absolute file URL.
 sed '/^reachy_mini_conversation_app @ /d' requirements-reachy.lock \
   > .cache/requirements-reachy-restore.txt
@@ -64,5 +65,6 @@ PY
 chmod -R go-w nltk_data
 .venv-speech/bin/python experiments/test_tool_parser.py
 .venv-reachy/bin/python experiments/test_recovery.py
+.venv-reachy/bin/python experiments/test_greetings.py
 INSTALL
 echo "Environments prepared. Review README.md before starting the services."

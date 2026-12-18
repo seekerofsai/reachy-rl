@@ -1,7 +1,7 @@
 # Rebuilding the saved Spark setup
 
 This directory is a source/configuration archive of the working Wireless robot
-experiment, saved December 17, 2026. The live deployment is still at
+experiment, saved December 17, 2026 and updated December 18 with automatic person greetings. The live deployment is still at
 `/home/saiseeker/projects/creoadapter` on Spark. Saving this archive did not move
 its environments, models, mounts, or running containers.
 
@@ -9,6 +9,7 @@ its environments, models, mounts, or running containers.
 
 - Runtime Dockerfile and startup scripts.
 - Conversation wrapper, startup wake-up, and automatic recovery supervisor.
+- Local face detection, approach/arrival greeting policy and idle-only speech patch.
 - Local voice/vision profile and the Qwen 3.5 tool-parser compatibility patch.
 - Fresh package snapshots from both running containers.
 - Regression/experiment scripts and synthetic before/after evaluation reports.
@@ -37,7 +38,7 @@ conversation source checkout. If installation fails midway, inspect the failure
 before continuing; it intentionally does not delete partially created files.
 The script recreates the recorded installation sequence, including the special
 ARM64 TTS wheel URL/hash in `requirements-speech.lock`, CUDA wheels, pinned source
-commits, NLTK assets, and local parser patch. It has been syntax-checked, but a
+commits, NLTK assets, the local parser patch, and the idle-only speech patch. It has been syntax-checked, but a
 second clean download/build was not run while archiving the working setup.
 
 The base-image tag and OS package repositories are not immutable snapshots.

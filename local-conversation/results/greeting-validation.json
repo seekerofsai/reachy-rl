@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-18",
+  "feature": "Local arrival and approach greetings",
+  "greeting_policy_tests": {
+    "passed": 13
+  },
+  "conversation_app_tests": {
+    "passed": 867,
+    "details": "866 passed in full suite; the remaining wheel-path test passed after installing uv in the isolated test environment. Test process memory setting enabled to match suite expectations; live memory setting unchanged."
+  },
+  "recovery_tests": {
+    "passed": 8
+  },
+  "tool_parser_tests": {
+    "passed": 8
+  },
+  "ruff": "passed",
+  "mypy": "passed: 60 source files",
+  "installed_app": "Console module byte-matches tested source; worker imports successfully",
+  "service": "Running with unless-stopped restart policy; waiting for robot Wi-Fi connection",
+  "live_approach_test": "Pending: robot offline at deployment verification",
+  "fresh_bootstrap": "Syntax checked; clean rebuild not performed"
+}

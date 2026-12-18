@@ -9,6 +9,7 @@ from pathlib import Path
 from reachy_mini import ReachyMini
 from reachy_mini_conversation_app.main import run
 from reachy_mini_conversation_app.utils import parse_args
+from person_greetings import PersonGreetings
 
 
 if __name__ == "__main__":
@@ -26,8 +27,18 @@ if __name__ == "__main__":
         robot.enable_motors()
         robot.wake_up()
 
+        greetings = PersonGreetings(robot, Path(__file__).with_name("greetings.json"))
+
         class CameraPreview(BaseHTTPRequestHandler):
             def do_GET(self):
+                if self.path == "/greetings":
+                    payload = json.dumps(greetings.status).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
                 if self.path == "/health":
                     payload = json.dumps({"camera_ready": robot.media.get_frame() is not None}).encode()
                     self.send_response(200)
@@ -57,8 +68,10 @@ if __name__ == "__main__":
         # Reuse the live stream so diagnostics do not create a second robot session.
         preview = ThreadingHTTPServer(("127.0.0.1", 7861), CameraPreview)
         threading.Thread(target=preview.serve_forever, daemon=True).start()
+        greetings.start()
         try:
             run(args, robot=robot, instance_path=str(instance))
         finally:
+            greetings.stop()
             preview.shutdown()
             preview.server_close()
