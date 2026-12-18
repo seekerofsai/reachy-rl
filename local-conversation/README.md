@@ -9,7 +9,7 @@ hearing Reachy's greeting and receiving spoken answers.
 
 ## Working connection
 
-- Spark: `saiseeker@spark-c64c.local` (saved Mac SSH alias: `sync-spark-c64c_local`).
+- Spark: `user@spark` (saved Mac SSH alias: `sync-spark-c64c_local`).
 - Robot: `192.168.1.12`, HTTP API on port 8000, Reachy software 1.15.1.
 - Spark project: `/home/saiseeker/projects/creoadapter`.
 - Conversation UI: <http://spark-c64c.local:7860>.
@@ -33,7 +33,7 @@ The containers, Python environments, models, and runtime image are installed on
 the Spark. These scripts reuse existing containers.
 
 ```bash
-ssh saiseeker@spark-c64c.local
+ssh user@spark
 cd /home/saiseeker/projects/creoadapter
 bash start-speech.sh
 docker logs -f --tail 15 creoadapter-speech

@@ -10,7 +10,7 @@
     ".gitignore": "b4529a313410b423dd6776f3ef7df27e58e8ebb6865702182098c5ac51e4b359",
     "Dockerfile.runtime": "a6d5cc1e5484b824c82d1f2169066a3f28feada3f1e5d61e27734224c7676212",
     "INSTALL.md": "ace4aa9e9c8dcb49045d5382c8060d1617a8cea803c6e6547521ecf25c3d292f",
-    "README.md": "2bc34d6177a98c76902076f8201c3e2dc37139089f3c4627fc834795685982d3",
+    "README.md": "5cc51a3d4c850f2102f1125d68f5df20e579d3239cf9cf91b5df377576974c7d",
     "bootstrap-spark.sh": "66d861d511e81cbe4a57c169f6e713be42e34be8e6db38e5e6cec7cc5f0c289d",
     "connectivity-result.json": "8a43038e49cde99bcc771dc4d43769f3871bf60087001afc9490ddd0dec26c69",
     "experiments/connectivity.py": "f20f573ce705bb404cff883bc76c53001d5ef859ff167a7d994341529799c16d",
