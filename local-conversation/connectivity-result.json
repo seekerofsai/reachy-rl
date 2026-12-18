@@ -1,0 +1,37 @@
+{
+  "experiment": "reachy_connectivity",
+  "timestamp_utc": "2026-12-18T01:52:27.252017+00:00",
+  "client": {
+    "hostname": "spark-c64c",
+    "architecture": "aarch64"
+  },
+  "endpoint": "http://reachy-mini.local:8000/api/daemon/status",
+  "attempts": 10,
+  "successes": 10,
+  "http_round_trip_ms": {
+    "samples": [
+      112.35,
+      38.21,
+      54.05,
+      34.72,
+      26.16,
+      86.47,
+      29.62,
+      96.76,
+      1056.99,
+      84.81
+    ],
+    "min": 26.16,
+    "median": 69.43,
+    "p95": 1056.99
+  },
+  "robot": {
+    "robot_name": "reachy_mini",
+    "version": "1.15.1",
+    "state": "stopped",
+    "wireless_version": true,
+    "error": null
+  },
+  "errors": [],
+  "note": "HTTP status latency includes DNS and server processing; this is not a motor-control or GPU benchmark."
+}

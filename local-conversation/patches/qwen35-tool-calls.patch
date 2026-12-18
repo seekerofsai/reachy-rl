@@ -1,0 +1,46 @@
+--- a/speech_to_speech/LLM/tool_call/function_call.py
++++ b/speech_to_speech/LLM/tool_call/function_call.py
+@@ -292,6 +292,9 @@
+ 
+ def find_json_tool_call_end(block: str) -> int | None:
+     """Return the closing tag's end offset, ignoring tags inside JSON strings."""
++    if block.removeprefix(JSON_TOOL_CALL_ENTER).lstrip().startswith("<function="):
++        closing = re.search(r"</function>\s*</tool_call>", block)
++        return closing.end() if closing else None
+     in_string = False
+     escaped = False
+     for index, char in enumerate(block):
+@@ -321,6 +324,33 @@
+         inner = inner[len(JSON_TOOL_CALL_ENTER) :]
+     if inner.endswith(JSON_TOOL_CALL_END):
+         inner = inner[: -len(JSON_TOOL_CALL_END)]
++    # Qwen 3.5 renders prior calls in this format, encouraging later turns to
++    # use it even when the system prompt requests Python or JSON calls.
++    if inner.lstrip().startswith("<function="):
++        function = re.fullmatch(r"\s*<function=([\w.-]+)>\s*(.*?)\s*</function>\s*", inner, re.DOTALL)
++        if function is None:
++            logger.warning("Ignoring incomplete Qwen tool call")
++            return []
++        arguments: Dict[str, Any] = {}
++        parameters = function.group(2)
++        offset = 0
++        for parameter in re.finditer(r"<parameter=([\w.-]+)>(.*?)</parameter>", parameters, re.DOTALL):
++            if parameters[offset : parameter.start()].strip() or parameter.group(1) in arguments:
++                logger.warning("Ignoring malformed Qwen tool arguments")
++                return []
++            value = parameter.group(2).strip()
++            try:
++                arguments[parameter.group(1)] = json.loads(value)
++            except json.JSONDecodeError:
++                arguments[parameter.group(1)] = value
++            offset = parameter.end()
++        if parameters[offset:].strip():
++            logger.warning("Ignoring incomplete Qwen tool arguments")
++            return []
++        return [FunctionToolCall(
++            function_name=function.group(1), parameters=arguments,
++            original_string=block, json_call=True,
++        )]
+     try:
+         payload = json.loads(inner.strip())
+     except json.JSONDecodeError:

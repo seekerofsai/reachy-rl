@@ -1,0 +1,10 @@
+.venv*/
+.cache/
+pip-cache/
+nltk_data/
+conversation-app/
+conversation-state/
+__pycache__/
+*.log
+results/*.wav
+._*

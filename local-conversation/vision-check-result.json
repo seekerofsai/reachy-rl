@@ -1,0 +1,9 @@
+{
+  "test": "live_camera_local_vision",
+  "jpeg_bytes": 89629,
+  "reply": "see a man sitting at a desk with a lamp, a glass of water, and some papers, in front of a window with blinds and curtains.",
+  "synthesized_audio_bytes": 236750,
+  "total_seconds": 3.07,
+  "image_saved": false,
+  "reply_played_on_robot": false
+}

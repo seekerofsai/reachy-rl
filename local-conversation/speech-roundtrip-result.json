@@ -1,0 +1,18 @@
+{
+  "test": "synthetic_local_speech_roundtrip",
+  "text_to_speech": {
+    "input_transcript": null,
+    "reply": "Hello, I am Reachy, running locally on your DGX Spark.",
+    "first_audio_seconds": 2.41,
+    "total_seconds": 3.62,
+    "audio_seconds": 3.97
+  },
+  "speech_to_speech": {
+    "input_transcript": "Hello, I am Richy, running locally on your DGX Spark.",
+    "reply": "Hello Richy, it's nice to meet you!",
+    "first_audio_seconds": 7.08,
+    "total_seconds": 7.25,
+    "audio_seconds": 2.85
+  },
+  "physical_robot_audio_tested": false
+}

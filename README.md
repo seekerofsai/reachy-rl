@@ -1,5 +1,11 @@
 # Reachy Mini RL on DGX Spark
 
+The real-robot voice and vision setup is saved separately in
+[`local-conversation/`](local-conversation/README.md), including Spark launch
+scripts, automatic recovery, compatibility fixes, dependency snapshots, and
+[rebuild/Lite setup instructions](local-conversation/INSTALL.md). The documentation
+below describes the simulation and RL pipeline.
+
 A working simulation-first starting point for learning smooth gaze tracking:
 the official Reachy Mini MuJoCo model, its analytical inverse kinematics, a
 Gymnasium task, Stable-Baselines3 PPO, evaluation, TensorBoard, and browser playback.
